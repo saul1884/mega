@@ -17,6 +17,7 @@ export type Meal = {
   obie: "Lunch" | "Dinner" | null;
   photoUrl: string | null;
   recipe: Recipe | null;
+  shareToken: string;
 };
 
 export type PlanItem = { mealId: string; day: number | null; made: boolean };

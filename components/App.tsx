@@ -308,13 +308,48 @@ export default function App() {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Couldn't write the recipe");
       setData(j as AppState);
+      return true;
     } catch (e) {
       setRecipeError((s) => ({ ...s, [id]: (e as Error).message }));
+      return false;
     } finally {
       inFlight.current -= 1;
       setRecipeBusy((s) => ({ ...s, [id]: false }));
     }
   }, []);
+
+  // Share a public link to one meal's recipe. A meal without a recipe gets one written first.
+  const shareMeal = async (m: Meal) => {
+    let waited = false;
+    if (!m.recipe) {
+      flash("Writing the recipe first…");
+      if (!(await writeRecipeFor(m.id))) {
+        flash("Couldn't write the recipe. Try again in a moment.");
+        return;
+      }
+      waited = true;
+    }
+    const url = `${window.location.origin}/r/${m.shareToken}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: m.name, url });
+        return;
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+        // iPhones only open the share sheet straight after a tap, so after waiting for the recipe, ask for another tap.
+        if (waited) {
+          flash("Recipe's ready. Tap share again to send it.");
+          return;
+        }
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      flash("Link copied");
+    } catch {
+      flash("Couldn't copy the link.");
+    }
+  };
 
   const tidyRecipe = async () => {
     if (!draft) return null;
@@ -686,7 +721,10 @@ export default function App() {
           <header className={sh.hdr} style={{ paddingBottom: 22 }}>
             <div className="toprow">
               <button type="button" className="iconbtn" aria-label="Back" onClick={() => go(back)}><Icon.back /></button>
-              <svg width="72" height="72" viewBox="0 0 52 52" aria-hidden="true"><path d={sh.d} fill={sh.hfg} /></svg>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <svg width="72" height="72" viewBox="0 0 52 52" aria-hidden="true"><path d={sh.d} fill={sh.hfg} /></svg>
+                <button type="button" className="iconbtn" aria-label={`Share the recipe for ${m.name}`} disabled={!!recipeBusy[m.id]} onClick={() => shareMeal(m)}><Icon.share /></button>
+              </div>
             </div>
             <h1 className="h1" style={{ fontSize: 30, letterSpacing: "0.03em" }}>{m.name}</h1>
             <span className="caps" style={{ fontSize: 11 }}>{d.tagLine}</span>
@@ -1181,10 +1219,12 @@ function markWelcomeSeen() {
 
 /** First visit on this phone: the welcome cards, then set up or log in. */
 function SignedOut({ onDone }: { onDone: (mode: "login" | "signup") => void }) {
-  const [stage, setStage] = useState<"welcome" | "login" | "signup">(() => (seenWelcome() ? "login" : "welcome"));
+  // A shared recipe's "make your own account" button arrives with ?join=1.
+  const [joining] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("join"));
+  const [stage, setStage] = useState<"welcome" | "login" | "signup">(() => (seenWelcome() ? (joining ? "signup" : "login") : "welcome"));
   if (stage === "welcome") {
     const to = (m: "login" | "signup") => { markWelcomeSeen(); setStage(m); };
-    return <Welcome lastLabel="SET UP YOUR HOUSEHOLD" onDone={() => to("signup")} onSkip={() => to("login")} onLogin={() => to("login")} />;
+    return <Welcome lastLabel="SET UP YOUR HOUSEHOLD" onDone={() => to("signup")} onSkip={() => to(joining ? "signup" : "login")} onLogin={() => to("login")} />;
   }
   return <Login key={stage} initialMode={stage} onDone={onDone} />;
 }
