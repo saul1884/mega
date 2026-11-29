@@ -55,6 +55,7 @@ export const Icon = {
   list: () => <Stroke width={2.2}><path d="M4 5h16M4 12h16M4 19h10" /></Stroke>,
   bulb: () => <Stroke width={2.2}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" /></Stroke>,
   bag: () => <Stroke width={2.2}><path d="M4 8h16l-1.5 11a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></Stroke>,
+  share: () => <Stroke size={22} width={2.4}><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" /><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" /></Stroke>,
   camera: () => <Stroke size={20} width={2.2}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></Stroke>,
 };
 

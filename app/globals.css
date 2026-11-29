@@ -230,3 +230,10 @@ section[style*="border: 2px solid"] { border: 0 !important; background: #fff; bo
 .idea-open { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 6px; -webkit-tap-highlight-color: transparent; }
 .idea-open:focus-visible { outline: 2px solid var(--rasp); outline-offset: 4px; border-radius: 8px; }
 .idea-link { font-family: var(--display); font-weight: 800; font-size: 11px; letter-spacing: .14em; color: var(--rasp); }
+
+/* ===== Shared recipe page (/r/<token>) ===== */
+.shared .scroll { padding-bottom: calc(32px + var(--safe-bottom)); }
+.joincard { margin-top: 22px; background: #fff; border-radius: 22px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 3px rgba(42,15,28,.07), 0 0 0 1px var(--line); }
+.joinh { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; }
+.joincard p { margin: 0 0 6px; font-size: 16px; line-height: 1.45; color: var(--muted); }
+.joincard .btn { text-decoration: none; }

@@ -54,6 +54,9 @@ export function ensureSchema(): Promise<void> {
         )`;
       await db`create index if not exists meals_household on meals(household_id)`;
       await db`alter table meals add column if not exists recipe jsonb`;
+      // Unguessable token for the public share link (/r/<token>). Existing meals get one each.
+      await db`alter table meals add column if not exists share_token text not null default replace(gen_random_uuid()::text, '-', '')`;
+      await db`create unique index if not exists meals_share_token on meals (share_token)`;
       await db`
         create table if not exists idea_recipes (
           household_id int not null references households(id) on delete cascade,
